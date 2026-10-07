@@ -159,6 +159,13 @@ data "aws_iam_policy_document" "s3_access" {
       "${var.s3_bucket_arn}/*"
     ]
   }
+
+  # Bucket-level management (policy, versioning, encryption, public access
+  # block, ...) so this host can apply 01_foundation, which owns the bucket.
+  statement {
+    actions   = ["s3:*"]
+    resources = [var.s3_bucket_arn]
+  }
 }
 
 resource "aws_iam_role_policy" "s3_policy" {
