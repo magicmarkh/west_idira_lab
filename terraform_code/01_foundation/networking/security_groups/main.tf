@@ -389,3 +389,38 @@ resource "aws_security_group" "mssql_target_sg" {
     Name = "${var.team_name}-mssql-sg"
   }
 }
+
+# Oracle: 1521 is the plain listener (CPM rotation, admin tooling) and 2484 is
+# the TCPS listener added by the RDS SSL option, which SIA connects through.
+resource "aws_security_group" "oracle_target_sg" {
+  name        = "${var.team_name}-oracle-sg"
+  description = "Allow Oracle (1521 TCP, 2484 TCPS) from private subnets only"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    description = "Oracle listener from private subnets"
+    from_port   = 1521
+    to_port     = 1521
+    protocol    = "tcp"
+    cidr_blocks = [var.private_subnet_cidr]
+  }
+
+  ingress {
+    description = "Oracle TCPS (SSL option) from private subnets"
+    from_port   = 2484
+    to_port     = 2484
+    protocol    = "tcp"
+    cidr_blocks = [var.private_subnet_cidr]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${var.team_name}-oracle-sg"
+  }
+}

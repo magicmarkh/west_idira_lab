@@ -19,6 +19,10 @@ terraform {
       source  = "cyberark/idsec"
       version = "~> 0.8.1"
     }
+    http = {
+      source  = "hashicorp/http"
+      version = "~> 3.4"
+    }
   }
 }
 

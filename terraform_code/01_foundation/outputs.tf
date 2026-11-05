@@ -93,6 +93,11 @@ output "mssql_target_sg_id" {
   value       = module.security_groups.mssql_target_sg_id
 }
 
+output "oracle_target_sg_id" {
+  description = "ID of Oracle target security group"
+  value       = module.security_groups.oracle_target_sg_id
+}
+
 output "https_internal_flat_sg_id" {
   description = "ID of HTTPS internal flat security group"
   value       = module.security_groups.https_internal_flat_sg_id

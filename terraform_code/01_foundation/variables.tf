@@ -84,7 +84,7 @@ variable "state_bucket_name" {
 variable "state_allowed_ips" {
   description = "Public IP CIDRs allowed to reach the Terraform state bucket. Expandable."
   type        = list(string)
-  default     = ["134.238.168.126/32", "134.238.189.25/32"]
+  default     = ["134.238.168.126/32", "134.238.189.25/32", "208.127.83.50"]
 }
 
 # ===========================

@@ -21,43 +21,6 @@ variable "iScheduler" {
   default     = "US_E_office"
 }
 
-# ---------------------------------------------------------------------
-# MSSQL self-managed AD domain join
-#
-# The domain-join account is sourced from Conjur and bridged into AWS Secrets
-# Manager (see data.tf / mssql_domain_secret.tf); RDS reads it from ASM. Set
-# mssql_domain_join_enabled = false to deploy a standalone SQL Server Express.
-# ---------------------------------------------------------------------
-variable "mssql_domain_join_enabled" {
-  description = "Join the RDS SQL Server to self-managed AD using the Conjur-sourced domain-join account. False = standalone."
-  type        = bool
-  default     = true
-}
-
-variable "mssql_domain_fqdn" {
-  description = "Fully-qualified AD domain name for the MSSQL domain join (e.g. mh.local)"
-  type        = string
-  default     = "mh.local"
-}
-
-variable "mssql_domain_ou" {
-  description = "Organizational Unit (OU) in AD where the RDS MSSQL computer object is created (must already exist)"
-  type        = string
-  default     = null
-}
-
-variable "conjur_domain_join_username_path" {
-  description = "Conjur secret path for the AD domain-join account username"
-  type        = string
-  default     = "data/vault/MH-Service-Accounts/mh-svc-domainjoiner/username"
-}
-
-variable "conjur_domain_join_password_path" {
-  description = "Conjur secret path for the AD domain-join account password"
-  type        = string
-  default     = "data/vault/MH-Service-Accounts/mh-svc-domainjoiner/password"
-}
-
 # ===========================
 # Remote State Variables
 # ===========================
@@ -131,20 +94,20 @@ variable "db_safe_retention_days" {
   default     = 0
 }
 
-variable "mysql_safe_name" {
-  description = "Name of the safe holding the MySQL master credential (set in terraform.tfvars)"
+variable "oracle_safe_name" {
+  description = "Name of the safe holding the Oracle master credential (set in terraform.tfvars)"
   type        = string
   default     = ""
 }
 
-variable "mysql_platform_id" {
-  description = "Platform ID for the MySQL master account (must already exist in the tenant; set in terraform.tfvars)"
+variable "oracle_platform_id" {
+  description = "Platform ID for the Oracle master account (must already exist in the tenant; set in terraform.tfvars)"
   type        = string
   default     = ""
 }
 
-variable "mysql_safe_members" {
-  description = "Members to add to the MySQL safe"
+variable "oracle_safe_members" {
+  description = "Members to add to the Oracle safe (include the SIA service so it can use the strong account)"
   type = map(object({
     member_name                = string
     member_type                = string
@@ -155,52 +118,13 @@ variable "mysql_safe_members" {
   default = {}
 }
 
-variable "postgresql_safe_name" {
-  description = "Name of the safe holding the PostgreSQL master credential (set in terraform.tfvars)"
-  type        = string
-  default     = ""
-}
-
-variable "postgresql_platform_id" {
-  description = "Platform ID for the PostgreSQL master account (must already exist in the tenant; set in terraform.tfvars)"
-  type        = string
-  default     = ""
-}
-
-variable "postgresql_safe_members" {
-  description = "Members to add to the PostgreSQL safe"
-  type = map(object({
-    member_name                = string
-    member_type                = string
-    search_in                  = optional(string)
-    membership_expiration_date = optional(number)
-    permission_set             = string
-  }))
-  default = {}
-}
-
-variable "mssql_safe_name" {
-  description = "Name of the safe holding the MSSQL master credential (set in terraform.tfvars)"
-  type        = string
-  default     = ""
-}
-
-variable "mssql_platform_id" {
-  description = "Platform ID for the MSSQL master account (must already exist in the tenant; set in terraform.tfvars)"
-  type        = string
-  default     = ""
-}
-
-variable "mssql_safe_members" {
-  description = "Members to add to the MSSQL safe"
-  type = map(object({
-    member_name                = string
-    member_type                = string
-    search_in                  = optional(string)
-    membership_expiration_date = optional(number)
-    permission_set             = string
-  }))
-  default = {}
+# ---------------------------------------------------------------------
+# Idira SIA Oracle database target
+# ---------------------------------------------------------------------
+variable "oracle_sia_certificate_validation" {
+  description = "Have SIA validate the Oracle TCPS certificate against the uploaded regional RDS CA bundle"
+  type        = bool
+  default     = true
 }
 
 variable "conjur_aws_access_key_path" {
